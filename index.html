@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano Perfeito</title>
+<style>
+  :root{
+    --bg: #0d1b2a;
+    --bg2: #142c42;
+    --card: #16324a;
+    --card-border: #26496a;
+    --gold: #d4a24e;
+    --gold-soft: #e8c98a;
+    --text: #eaf0f6;
+    --text-dim: #a9bdd1;
+    --ok: #6fbf8b;
+    --danger: #d97a6c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 55%, var(--bg) 100%);
+    color: var(--text);
+    min-height:100vh;
+  }
+  h1,h2,h3{ font-family: Georgia, "Times New Roman", serif; }
+  .layout{
+    display:flex;
+    max-width:1200px;
+    margin:0 auto;
+    min-height:100vh;
+  }
+  /* Sidebar */
+  .sidebar{
+    width:260px;
+    flex-shrink:0;
+    padding:32px 16px;
+    border-right:1px solid var(--card-border);
+  }
+  .brand{
+    font-size:22px;
+    color: var(--gold-soft);
+    letter-spacing:0.5px;
+    margin:0 0 4px 12px;
+  }
+  .brand small{
+    display:block;
+    font-family: "Segoe UI", sans-serif;
+    color: var(--text-dim);
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .steps{
+    list-style:none;
+    margin:24px 0 0;
+    padding:0;
+  }
+  .steps li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    color: var(--text-dim);
+    font-size:14px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .steps li:hover{ background: rgba(212,162,78,0.08); }
+  .steps li.active{
+    background: rgba(212,162,78,0.15);
+    color: var(--gold-soft);
+    font-weight:600;
+  }
+  .steps li .dot{
+    width:22px;height:22px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;
+    border:1px solid var(--card-border);
+    flex-shrink:0;
+  }
+  .steps li.active .dot{ border-color: var(--gold); color: var(--gold-soft); }
+  .steps li.done .dot{ background: var(--ok); border-color: var(--ok); color:#08210f; }
+  .sidebar-actions{
+    margin-top: 32px;
+    padding: 0 12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .sidebar-actions button{
+    background:none;
+    border:1px solid var(--card-border);
+    color: var(--text-dim);
+    padding:8px 10px;
+    border-radius:8px;
+    font-size:12px;
+    cursor:pointer;
+  }
+  .sidebar-actions button:hover{ border-color: var(--gold); color: var(--gold-soft); }
+
+  /* Main */
+  .main{
+    flex:1;
+    padding: 32px 48px 64px;
+    max-width: 820px;
+  }
+  .progress-bar{
+    height:6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow:hidden;
+    margin-bottom: 28px;
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-soft) 100%);
+    transition: width .3s ease;
+  }
+  .step-panel{ display:none; animation: fade .25s ease; }
+  .step-panel.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+  .eyebrow{
+    color: var(--gold-soft);
+    text-transform:uppercase;
+    letter-spacing:2px;
+    font-size:12px;
+    margin:0 0 6px;
+  }
+  h2.step-title{ font-size:28px; margin:0 0 8px; }
+  .step-desc{ color: var(--text-dim); font-size:15px; line-height:1.55; margin:0 0 28px; max-width:640px;}
+
+  .card{
+    background: var(--card);
+    border:1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    color: var(--gold-soft);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .hint{ color:var(--text-dim); font-size:12px; margin: -4px 0 10px; }
+  textarea, input[type=text], input[type=date], input[type=number], select{
+    width:100%;
+    background: rgba(255,255,255,0.04);
+    border:1px solid var(--card-border);
+    color: var(--text);
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:14px;
+    font-family:inherit;
+    margin-bottom:16px;
+  }
+  textarea{ min-height:70px; resize:vertical; }
+  textarea:focus, input:focus, select:focus{
+    outline:none;
+    border-color: var(--gold);
+    background: rgba(255,255,255,0.06);
+  }
+  .smart-grid{
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .smart-grid div label{ font-size:11px; }
+  .smart-grid textarea{ min-height:56px; font-size:12.5px; margin-bottom:0;}
+  @media (max-width: 720px){ .smart-grid{ grid-template-columns: 1fr 1fr; } }
+
+  .pilar-badge{
+    display:inline-block;
+    font-size:11px;
+    padding:3px 10px;
+    border-radius:20px;
+    margin-bottom:14px;
+    font-weight:600;
+    letter-spacing:0.5px;
+  }
+  .pilar-Financeiro{ background: rgba(212,162,78,0.18); color: var(--gold-soft); }
+  .pilar-Relacionamento{ background: rgba(217,122,108,0.18); color: #e6a99c; }
+  .pilar-Saude{ background: rgba(111,191,139,0.18); color: var(--ok); }
+
+  .nav-buttons{
+    display:flex;
+    justify-content:space-between;
+    margin-top: 28px;
+  }
+  .btn{
+    padding:11px 22px;
+    border-radius:8px;
+    border:1px solid var(--card-border);
+    background:transparent;
+    color: var(--text);
+    cursor:pointer;
+    font-size:14px;
+  }
+  .btn.primary{
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-soft) 100%);
+    color: #1a1305;
+    border:none;
+    font-weight:700;
+  }
+  .btn:hover{ filter: brightness(1.08); }
+  .btn:disabled{ opacity:0.35; cursor:not-allowed; }
+
+  .marca-passo-row{
+    display:grid;
+    grid-template-columns: 2fr 1fr 90px 32px;
+    gap:10px;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .marca-passo-row input[type=text], .marca-passo-row select{ margin-bottom:0; }
+  .marca-passo-row input[type=number]{ margin-bottom:0; }
+  .remove-btn{
+    background:none; border:none; color:var(--danger); cursor:pointer; font-size:18px;
+  }
+  .add-link{
+    color: var(--gold-soft);
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:13px;
+    padding:8px 0;
+  }
+
+  .summary-block{ margin-bottom:22px; }
+  .summary-block h3{ color: var(--gold-soft); font-size:16px; margin:0 0 8px; border-bottom:1px solid var(--card-border); padding-bottom:6px; }
+  .summary-block p{ margin:4px 0; font-size:14px; color: var(--text-dim); }
+  .summary-block strong{ color: var(--text); }
+
+  .export-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; }
+  .save-note{ font-size:12px; color: var(--text-dim); margin-top:10px; }
+  .save-note.ok{ color: var(--ok); }
+
+  ::placeholder{ color: rgba(234,240,246,0.3); }
+
+  @media print{
+    .sidebar, .nav-buttons, .export-row, .progress-bar{ display:none !important; }
+    body{ background:#fff; color:#111; }
+    .card{ border-color:#ccc; background:#fafafa; }
+    .layout{ display:block; }
+    .main{ max-width:100%; padding:0; }
+    #panel-summary{ display:block !important; }
+    .step-panel:not(#panel-summary){ display:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <p class="brand">Plano Perfeito<small>Aliança Divergente</small></p>
+    <ul class="steps" id="stepsList"></ul>
+    <div class="sidebar-actions">
+      <button id="exportJsonBtn">⬇ Exportar (.json)</button>
+      <button id="importJsonBtn">⬆ Importar (.json)</button>
+      <input type="file" id="importFileInput" accept="application/json" style="display:none">
+      <button id="resetBtn">🗑 Limpar tudo</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- STEP 0: Sonho Grande -->
+    <section class="step-panel" data-step="0" id="panel-0">
+      <p class="eyebrow">Fundação</p>
+      <h2 class="step-title">Sonho Grande</h2>
+      <p class="step-desc">A base energética de tudo. O que te faz levantar da cama? Qual é o legado que você quer deixar? Nenhum caminho aqui será aleatório — este é o seu norte de longo prazo.</p>
+      <div class="card">
+        <label for="sonhoGrande">Qual é o seu Sonho Grande?</label>
+        <p class="hint">Escreva livremente. Pense em legado, não em tarefas.</p>
+        <textarea id="sonhoGrande" style="min-height:140px" placeholder="Ex: Construir uma vida em que minha família tenha liberdade financeira e emocional, e ser a referência de mudança na minha linhagem..."></textarea>
+
+        <label for="acabaEmMim">O que você decide que "acaba em você"?</label>
+        <p class="hint">Qual ciclo multigeracional (pobreza, doença, dependência, dor) você está encerrando?</p>
+        <textarea id="acabaEmMim" placeholder="Ex: A pobreza e a dependência emocional que passaram de geração em geração na minha família terminam comigo."></textarea>
+      </div>
+    </section>
+
+    <!-- STEPS 1-5: Objetivos -->
+    <section class="step-panel" data-step="1" id="panel-1"></section>
+    <section class="step-panel" data-step="2" id="panel-2"></section>
+    <section class="step-panel" data-step="3" id="panel-3"></section>
+    <section class="step-panel" data-step="4" id="panel-4"></section>
+    <section class="step-panel" data-step="5" id="panel-5"></section>
+
+    <!-- STEP 6: Núcleo de Relações -->
+    <section class="step-panel" data-step="6" id="panel-6">
+      <p class="eyebrow">Correção das Relações</p>
+      <h2 class="step-title">Núcleo &amp; Protocolos</h2>
+      <p class="step-desc">Toda demora nos resultados costuma estar escondida nas relações. Identifique quem trava o seu Teto e onde fica o seu Chão.</p>
+      <div class="card">
+        <label for="teto">Quem ou o que trava o seu Teto hoje?</label>
+        <p class="hint">Teto = o limite máximo (financeiro ou emocional) que você ainda não ultrapassa.</p>
+        <textarea id="teto" placeholder="Ex: A relação de dependência emocional com meu pai me impede de faturar mais do que ele."></textarea>
+
+        <label for="chao">Qual é o seu Chão?</label>
+        <p class="hint">Chão = o nível mínimo e a(s) pessoa(s) onde você busca socorro/acolhimento quando cai.</p>
+        <textarea id="chao" placeholder="Ex: Quando as coisas desandam, eu volto a pedir ajuda financeira para minha mãe."></textarea>
+
+        <label for="protocolos">Quais protocolos de limpeza você pretende rodar?</label>
+        <p class="hint">Ex: dependência emocional, culpa, dívidas emocionais com pessoas específicas.</p>
+        <textarea id="protocolos" placeholder="Ex: Protocolo de dependência emocional com meu ex-parceiro; protocolo de culpa com meus filhos."></textarea>
+      </div>
+    </section>
+
+    <!-- STEP 7: Marca-Passos -->
+    <section class="step-panel" data-step="7" id="panel-7">
+      <p class="eyebrow">Execução</p>
+      <h2 class="step-title">Marca-Passos</h2>
+      <p class="step-desc">Transforme cada objetivo em ações curtas — nunca mais que 15 dias — para gerar pequenas vitórias constantes e não conseguir fugir do compromisso consigo mesmo.</p>
+      <div class="card">
+        <div id="marcaPassosList"></div>
+        <button class="add-link" id="addPassoBtn">+ adicionar ação</button>
+      </div>
+    </section>
+
+    <!-- STEP 8: Resumo -->
+    <section class="step-panel" data-step="8" id="panel-summary">
+      <p class="eyebrow">Revisão</p>
+      <h2 class="step-title">Seu Plano Perfeito</h2>
+      <p class="step-desc">Revise, exporte ou imprima. Este plano é vivo — volte a cada ciclo trimestral para recalcular a rota (a regra é 70/30: só 70% se antecipa, o resto se ajusta na jornada).</p>
+      <div id="summaryContent"></div>
+      <div class="export-row">
+        <button class="btn primary" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+        <button class="btn" id="exportJsonBtn2">⬇ Exportar .json</button>
+        <button class="btn" id="copyTextBtn">📋 Copiar como texto</button>
+      </div>
+      <p class="save-note" id="copyNote"></p>
+    </section>
+
+    <div class="nav-buttons">
+      <button class="btn" id="prevBtn">← Anterior</button>
+      <span class="save-note ok" id="saveNote">Salvo automaticamente</span>
+      <button class="btn primary" id="nextBtn">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PILARES = ["Financeiro", "Relacionamento", "Saude"];
+const PILAR_LABEL = {Financeiro: "Financeiro", Relacionamento: "Relacionamento", Saude: "Saúde"};
+const STORAGE_KEY = "planoPerfeitoData";
+
+const defaultData = () => ({
+  sonhoGrande: "",
+  acabaEmMim: "",
+  objetivos: Array.from({length:5}, () => ({
+    pilar: "Financeiro",
+    destino: "",
+    smart: {s:"", m:"", a:"", r:"", t:""},
+    tempo: ""
+  })),
+  teto: "",
+  chao: "",
+  protocolos: "",
+  marcaPassos: []
+});
+
+let data = load();
+let currentStep = 0;
+const TOTAL_STEPS = 9; // 0..8
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultData();
+    const parsed = JSON.parse(raw);
+    const d = defaultData();
+    return Object.assign(d, parsed, {
+      objetivos: (parsed.objetivos && parsed.objetivos.length === 5) ? parsed.objetivos : d.objetivos
+    });
+  }catch(e){ return defaultData(); }
+}
+
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const note = document.getElementById("saveNote");
+  note.textContent = "Salvo " + new Date().toLocaleTimeString("pt-BR");
+  note.classList.add("ok");
+}
+
+const STEP_LABELS = [
+  "Sonho Grande",
+  "Objetivo 1",
+  "Objetivo 2",
+  "Objetivo 3",
+  "Objetivo 4",
+  "Objetivo 5",
+  "Núcleo & Protocolos",
+  "Marca-Passos",
+  "Resumo"
+];
+
+function renderSidebar(){
+  const ul = document.getElementById("stepsList");
+  ul.innerHTML = "";
+  STEP_LABELS.forEach((label, i) => {
+    const li = document.createElement("li");
+    li.className = (i === currentStep ? "active" : "") + (i < currentStep ? " done" : "");
+    li.innerHTML = `<span class="dot">${i < currentStep ? "✓" : i+1}</span><span>${label}</span>`;
+    li.onclick = () => goToStep(i);
+    ul.appendChild(li);
+  });
+  document.getElementById("progressFill").style.width = (currentStep / (TOTAL_STEPS-1) * 100) + "%";
+}
+
+function renderObjetivoPanel(idx){
+  const panel = document.getElementById("panel-" + (idx+1));
+  const obj = data.objetivos[idx];
+  panel.innerHTML = `
+    <p class="eyebrow">Objetivo Anual ${idx+1} de 5</p>
+    <h2 class="step-title">Destino, Decisão &amp; Tempo</h2>
+    <p class="step-desc">Distribua seus 5 objetivos entre Financeiro, Relacionamento e Saúde. Poucos objetivos evitam dispersão de energia.</p>
+    <div class="card">
+      <label>Pilar</label>
+      <select data-field="pilar">
+        ${PILARES.map(p => `<option value="${p}" ${obj.pilar===p?"selected":""}>${PILAR_LABEL[p]}</option>`).join("")}
+      </select>
+
+      <label>Destino — o que exatamente você quer alcançar?</label>
+      <textarea data-field="destino" placeholder="Ex: Fechar o ano faturando R$ 15.000/mês recorrentes.">${obj.destino}</textarea>
+
+      <label>Decisão SMART</label>
+      <p class="hint">Específica · Mensurável · Realista · Alcançável · Delimitada no Tempo</p>
+      <div class="smart-grid">
+        <div><label>Específica</label><textarea data-smart="s" placeholder="O que exatamente?">${obj.smart.s}</textarea></div>
+        <div><label>Mensurável</label><textarea data-smart="m" placeholder="Como vai medir?">${obj.smart.m}</textarea></div>
+        <div><label>Realista</label><textarea data-smart="r" placeholder="Por que é possível agora?">${obj.smart.r}</textarea></div>
+        <div><label>Alcançável</label><textarea data-smart="a" placeholder="O que precisa ter/fazer?">${obj.smart.a}</textarea></div>
+        <div><label>No Tempo</label><textarea data-smart="t" placeholder="Marco de checagem?">${obj.smart.t}</textarea></div>
+      </div>
+
+      <label>Tempo — até quando?</label>
+      <p class="hint">Quanto menor o prazo, maior a intensidade das pré-quedas que vão testar essa decisão.</p>
+      <input type="date" data-field="tempo" value="${obj.tempo}">
+    </div>
+  `;
+  panel.querySelector('[data-field="pilar"]').onchange = e => { obj.pilar = e.target.value; save(); };
+  panel.querySelector('[data-field="destino"]').oninput = e => { obj.destino = e.target.value; save(); };
+  panel.querySelector('[data-field="tempo"]').onchange = e => { obj.tempo = e.target.value; save(); };
+  panel.querySelectorAll('[data-smart]').forEach(el => {
+    el.oninput = e => { obj.smart[e.target.dataset.smart] = e.target.value; save(); };
+  });
+}
+
+function renderMarcaPassos(){
+  const list = document.getElementById("marcaPassosList");
+  list.innerHTML = "";
+  if(data.marcaPassos.length === 0){
+    list.innerHTML = `<p class="hint">Nenhuma ação ainda. Clique em "adicionar ação" abaixo.</p>`;
+  }
+  data.marcaPassos.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "marca-passo-row";
+    row.innerHTML = `
+      <input type="text" placeholder="Ação (ex: ligar para 5 clientes antigos)" value="${p.acao || ''}">
+      <select>
+        ${data.objetivos.map((o, oi) => `<option value="${oi}" ${p.objetivoIndex===oi?"selected":""}>Obj. ${oi+1} — ${PILAR_LABEL[o.pilar]}</option>`).join("")}
+      </select>
+      <input type="number" min="1" max="15" placeholder="dias" value="${p.prazoDias || ''}">
+      <button class="remove-btn" title="Remover">✕</button>
+    `;
+    const [acaoInput, selectObj, prazoInput, removeBtn] = row.children;
+    acaoInput.oninput = e => { p.acao = e.target.value; save(); };
+    selectObj.onchange = e => { p.objetivoIndex = parseInt(e.target.value); save(); };
+    prazoInput.oninput = e => {
+      let v = parseInt(e.target.value) || "";
+      if(v && v > 15) v = 15;
+      p.prazoDias = v;
+      e.target.value = v;
+      save();
+    };
+    removeBtn.onclick = () => { data.marcaPassos.splice(i,1); save(); renderMarcaPassos(); };
+    list.appendChild(row);
+  });
+}
+
+document.getElementById("addPassoBtn").onclick = () => {
+  data.marcaPassos.push({acao:"", objetivoIndex:0, prazoDias:15});
+  save();
+  renderMarcaPassos();
+};
+
+function renderSummary(){
+  const el = document.getElementById("summaryContent");
+  let html = "";
+  html += `<div class="summary-block"><h3>Sonho Grande</h3><p>${escapeHtml(data.sonhoGrande) || "<em>não preenchido</em>"}</p>
+    <h3 style="margin-top:14px">Acaba em Mim</h3><p>${escapeHtml(data.acabaEmMim) || "<em>não preenchido</em>"}</p></div>`;
+
+  data.objetivos.forEach((o, i) => {
+    html += `<div class="summary-block">
+      <h3>Objetivo ${i+1} <span class="pilar-badge pilar-${o.pilar}">${PILAR_LABEL[o.pilar]}</span></h3>
+      <p><strong>Destino:</strong> ${escapeHtml(o.destino) || "—"}</p>
+      <p><strong>SMART:</strong> ${escapeHtml(o.smart.s)||"—"} / ${escapeHtml(o.smart.m)||"—"} / ${escapeHtml(o.smart.r)||"—"} / ${escapeHtml(o.smart.a)||"—"} / ${escapeHtml(o.smart.t)||"—"}</p>
+      <p><strong>Tempo:</strong> ${o.tempo || "—"}</p>
+    </div>`;
+  });
+
+  html += `<div class="summary-block">
+    <h3>Núcleo &amp; Protocolos</h3>
+    <p><strong>Teto:</strong> ${escapeHtml(data.teto) || "—"}</p>
+    <p><strong>Chão:</strong> ${escapeHtml(data.chao) || "—"}</p>
+    <p><strong>Protocolos:</strong> ${escapeHtml(data.protocolos) || "—"}</p>
+  </div>`;
+
+  html += `<div class="summary-block"><h3>Marca-Passos</h3>`;
+  if(data.marcaPassos.length === 0){
+    html += `<p><em>nenhuma ação cadastrada</em></p>`;
+  } else {
+    data.marcaPassos.forEach(p => {
+      const obj = data.objetivos[p.objetivoIndex];
+      html += `<p>• ${escapeHtml(p.acao) || "(sem descrição)"} — <strong>${obj ? PILAR_LABEL[obj.pilar] : ""}</strong> (${p.prazoDias || "?"} dias)</p>`;
+    });
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function escapeHtml(str){
+  if(!str) return "";
+  return str.replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function renderStaticFields(){
+  document.getElementById("sonhoGrande").value = data.sonhoGrande;
+  document.getElementById("acabaEmMim").value = data.acabaEmMim;
+  document.getElementById("teto").value = data.teto;
+  document.getElementById("chao").value = data.chao;
+  document.getElementById("protocolos").value = data.protocolos;
+}
+
+document.getElementById("sonhoGrande").oninput = e => { data.sonhoGrande = e.target.value; save(); };
+document.getElementById("acabaEmMim").oninput = e => { data.acabaEmMim = e.target.value; save(); };
+document.getElementById("teto").oninput = e => { data.teto = e.target.value; save(); };
+document.getElementById("chao").oninput = e => { data.chao = e.target.value; save(); };
+document.getElementById("protocolos").oninput = e => { data.protocolos = e.target.value; save(); };
+
+function goToStep(i){
+  currentStep = Math.max(0, Math.min(TOTAL_STEPS-1, i));
+  document.querySelectorAll(".step-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById(currentStep === 8 ? "panel-summary" : "panel-" + currentStep).classList.add("active");
+  if(currentStep >= 1 && currentStep <= 5) renderObjetivoPanel(currentStep - 1);
+  if(currentStep === 7) renderMarcaPassos();
+  if(currentStep === 8) renderSummary();
+  renderSidebar();
+  document.getElementById("prevBtn").disabled = currentStep === 0;
+  document.getElementById("nextBtn").textContent = currentStep === TOTAL_STEPS-1 ? "Concluído ✓" : "Próximo →";
+  document.getElementById("nextBtn").disabled = currentStep === TOTAL_STEPS-1;
+  window.scrollTo(0,0);
+}
+
+document.getElementById("prevBtn").onclick = () => goToStep(currentStep - 1);
+document.getElementById("nextBtn").onclick = () => goToStep(currentStep + 1);
+
+function doExportJson(){
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "plano-perfeito.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+document.getElementById("exportJsonBtn").onclick = doExportJson;
+document.getElementById("exportJsonBtn2").onclick = doExportJson;
+
+document.getElementById("importJsonBtn").onclick = () => document.getElementById("importFileInput").click();
+document.getElementById("importFileInput").onchange = e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      data = Object.assign(defaultData(), parsed);
+      save();
+      renderStaticFields();
+      goToStep(currentStep);
+    }catch(err){ alert("Arquivo inválido."); }
+  };
+  reader.readAsText(file);
+};
+
+document.getElementById("resetBtn").onclick = () => {
+  if(confirm("Isso vai apagar todas as respostas salvas neste navegador. Continuar?")){
+    data = defaultData();
+    save();
+    renderStaticFields();
+    goToStep(0);
+  }
+};
+
+document.getElementById("copyTextBtn").onclick = () => {
+  const text = document.getElementById("summaryContent").innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById("copyNote").textContent = "Copiado para a área de transferência ✓";
+  });
+};
+
+renderStaticFields();
+goToStep(0);
+</script>
+</body>
+</html>
